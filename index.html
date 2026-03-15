@@ -1154,27 +1154,6 @@ function renderProbCard(p){
   </div>`;
 }
 
-// ══════════════════════════════════════════════
-// GITHUB GIST — free shared storage for all users
-// Uses a public Gist as a JSON database.
-// No SDK needed — just the GitHub API with fetch.
-//
-// SETUP — 3 minutes, one time:
-// 1. Go to  gist.github.com  (sign in with your GitHub account)
-// 2. Create a new Gist:
-//      - Filename:  problems.json
-//      - Content:   {"problems":[]}
-//      - Set to "Public" → click "Create public gist"
-// 3. Copy the GIST ID from the URL
-//    (e.g. https://gist.github.com/yourusername/abc123def456  → ID is abc123def456)
-// 4. Go to  github.com/settings/tokens  → Generate new token (classic)
-//      - Note: "citizens-eye"
-//      - Check only: "gist"
-//      - Expiration: No expiration
-//      - Click "Generate token" → copy it
-// 5. Paste both values below, save file, push to GitHub
-// ══════════════════════════════════════════════
-
 const GIST_ID    = "5cddb97c45d21a793ba7b8d21c73ed62";
 const GIST_TOKEN = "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";
 const GIST_API   = `https://api.github.com/gists/${GIST_ID}`;
