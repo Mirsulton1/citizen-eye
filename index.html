@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Citizen's Eye" />
+  <meta name="theme-color" content="#1D9E75" />
+  <title>Citizen's Eye</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <div id="landing">
+    <div class="hero">
+      <div class="hero-logo">Citizen's Eye <span id="h-sub">O'zbekiston maktablarini monitoring</span></div>
+      <div class="hero-tag" id="h-tag">Fuqarolar davlat va'dalarini tekshiradi. Birgalikda kuchliroqmiz.</div>
+      <div class="hero-nums">
+        <div class="hero-num">
+          <div class="n">10K+</div>
+          <div class="l" id="hn1">Maktab</div>
+        </div>
+        <div class="hero-num">
+          <div class="n">1.2K+</div>
+          <div class="l" id="hn2">Tekshiruv</div>
+        </div>
+        <div class="hero-num">
+          <div class="n">12</div>
+          <div class="l" id="hn3">Viloyat</div>
+        </div>
+      </div>
+      <div class="land-lang">
+        <div class="llchip on" onclick="setLang('uz',this)">🇺🇿 O'zb</div>
+        <div class="llchip" onclick="setLang('ru',this)">🇷🇺 Рус</div>
+        <div class="llchip" onclick="setLang('en',this)">🇬🇧 Eng</div>
+      </div>
+    </div>
+    <div class="land-body">
+      <div class="land-card">
+        <h2 id="lc-t">Xush kelibsiz</h2>
+        <div class="sub" id="lc-s">Inspektor bo'lish uchun ma'lumot kiriting</div>
+        <div class="name-row">
+          <div class="name-col">
+            <label id="lc-nl">Ism <span style="color:var(--red)">*</span></label>
+            <input class="fi" id="inp-name" placeholder="Zarina" autocomplete="given-name" />
+          </div>
+          <div class="name-col">
+            <label id="lc-ll">Familiya <span style="color:var(--red)">*</span></label>
+            <input class="fi" id="inp-lname" placeholder="Karimova" autocomplete="family-name" />
+          </div>
+        </div>
+        <div class="name-errs">
+          <div class="ferr" id="err-name">Ism kiriting</div>
+          <div class="ferr" id="err-lname">Familiya kiriting</div>
+        </div>
+        <div class="fg">
+          <label id="lc-pl">Telefon raqami <span style="color:var(--red)">*</span></label>
+          <input class="fi" id="inp-phone" type="tel" placeholder="+998 " maxlength="18" autocomplete="tel" />
+          <div class="ferr" id="err-phone">Format: +998 XX XXX XX XX</div>
+        </div>
+        <div class="fg">
+          <label id="lc-rl">Viloyat <span style="color:var(--red)">*</span></label>
+          <select class="fi" id="inp-region" style="cursor:pointer">
+            <option value="">— Tanlang —</option>
+            <option value="Toshkent sh.">Toshkent sh.</option>
+            <option value="Toshkent vil.">Toshkent vil.</option>
+            <option value="Samarqand">Samarqand</option>
+            <option value="Buxoro">Buxoro</option>
+            <option value="Farg'ona">Farg'ona</option>
+            <option value="Andijon">Andijon</option>
+            <option value="Namangan">Namangan</option>
+            <option value="Qashqadaryo">Qashqadaryo</option>
+            <option value="Surxondaryo">Surxondaryo</option>
+            <option value="Xorazm">Xorazm</option>
+            <option value="Navoiy">Navoiy</option>
+            <option value="Jizzax">Jizzax</option>
+            <option value="Sirdaryo">Sirdaryo</option>
+            <option value="Qoraqalpog'iston">Qoraqalpog'iston</option>
+          </select>
+          <div class="ferr" id="err-region">Viloyatni tanlang</div>
+        </div>
+        <button class="enter-btn" id="lc-btn" onclick="enterApp()">Inspektor sifatida kirish →</button>
+        <div class="privacy" id="lc-priv">Ma'lumotlaringiz himoyalangan.</div>
+      </div>
+    </div>
+    <div class="land-ft" id="lc-ft">© 2025 Citizen's Eye — O'zbekiston fuqarolik monitoringi</div>
+  </div>
+
+  <div id="app">
+    <div class="mobile-header" id="mobile-header">
+      <div class="mh-left">
+        <div class="mh-logo">Citizen's Eye</div>
+        <button id="tg-region-btn" onclick="tgPickRegion()"
+          style="display:none!important;background:rgba(255,255,255,.2);border:none;color:#fff;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">📍
+          <span id="tg-region-label">Viloyat</span></button>
+      </div>
+      <div class="mh-right">
+        <div id="mob-lang" style="display:flex;gap:3px">
+          <button onclick="setLang('uz',null)" id="mnl-uz"
+            style="background:rgba(255,255,255,.35);border:none;color:#fff;padding:4px 7px;border-radius:5px;cursor:pointer;font-size:10px;font-weight:700;font-family:inherit">UZ</button>
+          <button onclick="setLang('ru',null)" id="mnl-ru"
+            style="background:rgba(255,255,255,.15);border:none;color:rgba(255,255,255,.8);padding:4px 7px;border-radius:5px;cursor:pointer;font-size:10px;font-weight:700;font-family:inherit">RU</button>
+          <button onclick="setLang('en',null)" id="mnl-en"
+            style="background:rgba(255,255,255,.15);border:none;color:rgba(255,255,255,.8);padding:4px 7px;border-radius:5px;cursor:pointer;font-size:10px;font-weight:700;font-family:inherit">EN</button>
+        </div>
+        <button class="mh-bell" onclick="togNotif()" id="mh-bell" style="position:relative">🔔<div class="notif-badge"
+            id="mob-notif-count" style="display:none">0</div></button>
+        <button class="mh-avatar" id="mh-avatar" onclick="togPM()">??</button>
+      </div>
+    </div>
+
+    <nav>
+      <div class="nav-logo">Citizen's Eye</div>
+      <div class="nav-tabs">
+        <button class="ntab on" id="tab-schools" onclick="goPg('schools')"><span id="t-sch">Maktablar</span></button>
+        <button class="ntab" id="tab-dashboard" onclick="goPg('dashboard')"><span id="t-dash">Dashboard</span></button>
+        <button class="ntab" id="tab-leaderboard" onclick="goPg('leaderboard')"><span id="t-lb">Reyting</span></button>
+        <button class="ntab" id="tab-map" onclick="goPg('map')"><span id="t-map">Ro'yxat</span></button>
+      </div>
+      <div class="nav-r">
+        <div class="lbtns">
+          <button onclick="setLang('uz',null)" id="nl-uz" class="on">UZ</button>
+          <button onclick="setLang('ru',null)" id="nl-ru">RU</button>
+          <button onclick="setLang('en',null)" id="nl-en">EN</button>
+        </div>
+        <div class="notif-bell" id="notif-bell" onclick="togNotif()" style="position:relative">🔔<div
+            class="notif-badge" id="notif-count" style="display:none">0</div>
+        </div>
+        <div class="ubadge" id="ubadge" onclick="togPM()">👤 <span id="uname">User</span> ▾</div>
+      </div>
+    </nav>
+
+    <div class="pg show" id="pg-schools">
+      <div class="sbar">
+        <div class="sc b">
+          <div class="lb" id="s1l">Jami maktab</div>
+          <div class="vl" id="v-tot">10K+</div>
+          <div class="sb" id="s1s">O'zbekistonda</div>
+        </div>
+        <div class="sc g">
+          <div class="lb" id="s2l">Tekshirildi</div>
+          <div class="vl" id="v-ck">0</div>
+          <div class="sb" id="s2s">fuqarolar</div>
+        </div>
+        <div class="sc a">
+          <div class="lb" id="s3l">Muammolar</div>
+          <div class="vl" id="v-is">0</div>
+          <div class="sb" id="s3s">aniqlandi</div>
+        </div>
+        <div class="sc g">
+          <div class="lb" id="s4l">Mamnuniyat</div>
+          <div class="vl" id="v-st">—</div>
+          <div class="sb" id="s4s">baholash</div>
+        </div>
+      </div>
+      <div class="impact-bar">
+        <div class="ib-icon">🏛️</div>
+        <div class="ib-body">
+          <div class="ib-num" id="ib-num">1,247</div>
+          <div class="ib-txt" id="ib-txt">fuqaro O'zbekiston maktablarini yaxshilashga yordam berdi</div>
+          <div class="ib-spark" id="ib-spark"></div>
+        </div>
+      </div>
+      <div class="region-bar" id="regionBar"></div>
+      <div class="top-row">
+        <div class="sw"><span>🔍</span><input class="sinp" id="sinp" placeholder="Maktab qidirish..."
+            oninput="renderSchools()" /></div>
+        <div class="frow">
+          <button class="fb on" onclick="doF('all',this)" id="fa">Barchasi</button>
+          <button class="fb" onclick="doF('good',this)" id="fg2">✓ Yaxshi</button>
+          <button class="fb" onclick="doF('issue',this)" id="fi2">✗ Muammo</button>
+          <button class="fb" onclick="doF('unc',this)" id="fu">○ Tekshirilmagan</button>
+        </div>
+      </div>
+      <div class="sgrid" id="sgrid"></div>
+    </div>
+
+    <div class="pg" id="pg-detail">
+      <button class="back" onclick="goBack()">← <span id="t-back">Maktablarga qaytish</span></button>
+      <div id="det"></div>
+    </div>
+
+    <div class="pg" id="pg-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi" style="color:var(--green)">
+          <div class="kpi-icon">🏫</div>
+          <div class="kpi-val" id="kpi1">10K+</div>
+          <div class="kpi-lbl" id="kpi1l">Qamrab olingan</div>
+          <div class="kpi-trend up" id="kpi1t">↑ Barcha viloyatlar</div>
+        </div>
+        <div class="kpi" style="color:var(--blue)">
+          <div class="kpi-icon">👁️</div>
+          <div class="kpi-val" id="kpi2">0</div>
+          <div class="kpi-lbl" id="kpi2l">Faol inspektorlar</div>
+          <div class="kpi-trend flat" id="kpi2t">● Hozir onlayn</div>
+        </div>
+        <div class="kpi" style="color:var(--amber)">
+          <div class="kpi-icon">📸</div>
+          <div class="kpi-val" id="kpi3">0</div>
+          <div class="kpi-lbl" id="kpi3l">Muammo rasmlari</div>
+          <div class="kpi-trend up" id="kpi3t">↑ Fuqaro tekshiruvi</div>
+        </div>
+      </div>
+      <div class="sbar">
+        <div class="sc b">
+          <div class="lb" id="d1l">Tekshiruvlar</div>
+          <div class="vl" id="dv1">0</div>
+          <div class="sb" id="d1s">jami</div>
+        </div>
+        <div class="sc g">
+          <div class="lb" id="d2l">Bajarildi</div>
+          <div class="vl" id="dv2">—</div>
+          <div class="sb" id="d2s">va'dalar</div>
+        </div>
+        <div class="sc r">
+          <div class="lb" id="d3l">Ochiq muammo</div>
+          <div class="vl" id="dv3">0</div>
+          <div class="sb" id="d3s">hal talab etadi</div>
+        </div>
+        <div class="sc a">
+          <div class="lb" id="d4l">Inspektorlar</div>
+          <div class="vl">7</div>
+          <div class="sb" id="d4s">bu oy</div>
+        </div>
+      </div>
+      <div class="dgrid">
+        <div class="dc">
+          <h3 id="df">So'nggi hisobotlar</h3>
+          <div id="feed"></div>
+        </div>
+        <div class="dc">
+          <h3 id="dd">Viloyatlar reytingi</h3>
+          <div class="bchart" id="dist-bars"></div>
+        </div>
+        <div class="dc">
+          <h3 id="dc2">Toifalar bo'yicha holat</h3>
+          <div class="bchart" id="cat-bars"></div>
+        </div>
+        <div class="dc">
+          <h3 id="dpf">Ommaviy muammo rasmlari</h3>
+          <div id="pub-feed"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pg" id="pg-leaderboard">
+      <div id="my-xp-bar"></div>
+      <div
+        style="background:var(--bg);border:.5px solid var(--bord);border-radius:var(--rl2);padding:16px 18px;margin-bottom:16px">
+        <h3 style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px">Mening faoliyatim</h3>
+        <div class="act-tabs">
+          <div class="act-tab on" id="act-tab-checks" onclick="setActTab('checks')">✅ Tekshiruvlar</div>
+          <div class="act-tab" id="act-tab-problems" onclick="setActTab('problems')">📸 Muammolar</div>
+          <div class="act-tab" id="act-tab-upvoted" onclick="setActTab('upvoted')">👍 Qo'llab</div>
+        </div>
+        <div id="act-content"></div>
+      </div>
+      <div
+        style="background:var(--bg);border:.5px solid var(--bord);border-radius:var(--rl2);padding:16px 18px;margin-bottom:16px">
+        <h3 style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px" id="lb-title">Top inspektorlar
+        </h3>
+        <div class="lb-region-select" id="lb-region-sel"></div>
+        <div class="lboard" id="lboard"></div>
+      </div>
+      <div class="badge-shelf">
+        <h3 id="badge-title">Mening nishonlarim</h3>
+        <div class="badge-grid" id="badge-grid"></div>
+      </div>
+    </div>
+
+    <div class="pg" id="pg-map">
+      <div class="mlegend">
+        <span style="font-size:13px;font-weight:600;color:var(--text)" id="t-leg">Belgi:</span>
+        <div class="mleg-item">
+          <div class="mleg-dot" style="background:var(--green)"></div><span id="tl1">Yaxshi</span>
+        </div>
+        <div class="mleg-item">
+          <div class="mleg-dot" style="background:var(--amber)"></div><span id="tl2">Qisman</span>
+        </div>
+        <div class="mleg-item">
+          <div class="mleg-dot" style="background:var(--red)"></div><span id="tl3">Muammo</span>
+        </div>
+        <div class="mleg-item">
+          <div class="mleg-dot" style="background:#888"></div><span id="tl4">Tekshirilmagan</span>
+        </div>
+      </div>
+      <div class="sw" style="margin-bottom:12px"><span>🔍</span><input class="sinp" id="list-sinp"
+          placeholder="Maktab qidirish..." oninput="renderMapList()" /></div>
+      <button class="add-problem-btn" onclick="openAddSchoolMod()" id="add-school-btn"
+        style="border-style:solid;border-color:var(--bord2)">🏫 Maktabingiz ro'yxatda yo'qmi? Qo'shing →</button>
+      <div class="map-list" id="map-list"></div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="bnav-btn on" id="bnav-schools" onclick="goPg('schools')">
+          <div class="bni">🏫</div>
+          <div class="bnl" id="bn-sch">Maktablar</div>
+        </button>
+        <button class="bnav-btn" id="bnav-dashboard" onclick="goPg('dashboard')">
+          <div class="bni">📊</div>
+          <div class="bnl" id="bn-dash">Dashboard</div>
+        </button>
+        <button class="bnav-btn" id="bnav-leaderboard" onclick="goPg('leaderboard')">
+          <div class="bni">🏆</div>
+          <div class="bnl" id="bn-lb">Reyting</div>
+          <div class="bnav-notif-dot" id="bnav-notif-dot"></div>
+        </button>
+        <button class="bnav-btn" id="bnav-map" onclick="goPg('map')">
+          <div class="bni">📋</div>
+          <div class="bnl" id="bn-map">Ro'yxat</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pmenu" id="pmenu">
+    <div class="pm-user">
+      <div class="pm-name" id="pm-nm">—</div>
+      <div class="pm-ph" id="pm-ph">—</div>
+      <div class="pm-badges" id="pm-badges"></div>
+    </div>
+    <div class="pm-row" onclick="togDark()">
+      <div class="pm-lft"><span>🌙</span><span id="t-dark">Tungi rejim</span></div>
+      <div class="tsw" id="tsw"></div>
+    </div>
+    <div class="pm-div"></div>
+    <div class="pm-row red" onclick="doLogout()">
+      <div class="pm-lft"><span>🚪</span><span id="t-out">Chiqish</span></div>
+    </div>
+  </div>
+
+  <div class="notif-panel" id="notif-panel">
+    <div class="notif-head">
+      <span id="notif-title">Bildirishnomalar</span>
+      <span class="notif-clear" onclick="clearNotifs()">Barchasini o'qidim</span>
+    </div>
+    <div class="notif-list" id="notif-list">
+      <div class="notif-empty" id="notif-empty">Hozircha bildirishnoma yo'q</div>
+    </div>
+  </div>
+
+  <div class="moverlay" id="addschool-modal" onclick="if(event.target===this)closeAddSchoolMod()">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="mhdr">
+        <h2>Maktab qo'shish</h2><button class="mclose" onclick="closeAddSchoolMod()">×</button>
+      </div>
+      <div class="mbody">
+        <p style="font-size:13px;color:var(--t3);margin-bottom:14px">Agar maktabingiz ro'yxatda bo'lmasa, quyida
+          ma'lumot kiriting</p>
+        <label class="flbl">Maktab nomi</label>
+        <input class="fta" id="as-name" placeholder="Masalan: Maktab №204"
+          style="padding:9px 11px;border-radius:8px;margin-bottom:14px;display:block;width:100%" />
+        <label class="flbl">Viloyat / tuman</label>
+        <select class="fta" id="as-region"
+          style="padding:9px 11px;border-radius:8px;margin-bottom:14px;display:block;width:100%;cursor:pointer;background:var(--bg);color:var(--text)"></select>
+        <label class="flbl">Muammo tavsifi</label>
+        <textarea class="fta" id="as-desc" rows="3" placeholder="Maktabdagi muammoni tasvirlab bering..."></textarea>
+        <div class="phup" onclick="document.getElementById('fi-as').click()" id="as-phup" style="margin-top:12px">
+          <div class="phi">📷</div>
+          <p>Muammo rasmi (ixtiyoriy)</p>
+        </div>
+        <img id="as-prev" class="phprev" />
+        <input type="file" id="fi-as" accept="image/*" style="display:none"
+          onchange="prevPhoto(event,'as-prev','as-phup')" />
+      </div>
+      <div class="mfoot">
+        <button class="bsec" onclick="closeAddSchoolMod()">Bekor qilish</button>
+        <button class="bpri" onclick="submitAddSchool()">🏫 Qo'shish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="moverlay" id="modal" onclick="if(event.target===this)closeMod()">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="mhdr">
+        <h2 id="mod-t">Tekshirish</h2><button class="mclose" onclick="closeMod()">×</button>
+      </div>
+      <div class="mbody">
+        <div class="rgrp">
+          <div class="rbtn" id="rb-ok" onclick="selSt('ok')">✓ Bajarildi</div>
+          <div class="rbtn" id="rb-iss" onclick="selSt('issue')">✗ Muammo bor</div>
+        </div>
+        <div class="phup" onclick="document.getElementById('fi-ph').click()" id="phup">
+          <div class="phi">📷</div>
+          <p id="ph-h">Rasm olish yoki yuklash uchun bosing</p>
+        </div>
+        <img id="ph-prev" class="phprev" />
+        <input type="file" id="fi-ph" accept="image/*" style="display:none"
+          onchange="prevPhoto(event,'ph-prev','phup')" />
+        <label class="flbl" id="com-l">Izoh (ixtiyoriy)</label>
+        <textarea class="fta" id="com-in" rows="3" placeholder="Ko'rganingizni tasvirlab bering..."></textarea>
+      </div>
+      <div class="mfoot">
+        <button class="bsec" onclick="closeMod()" id="m-can">Bekor qilish</button>
+        <button class="bpri" id="m-sub" onclick="submitRep()">Yozib olish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="moverlay" id="prob-modal" onclick="if(event.target===this)closeProbMod()">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="mhdr">
+        <h2>Muammo yuklash</h2><button class="mclose" onclick="closeProbMod()">×</button>
+      </div>
+      <div class="mbody">
+        <label class="flbl">Muammo turi</label>
+        <div class="prob-type-grid" id="prob-type-grid"></div>
+        <div class="phup" onclick="document.getElementById('fi-prob').click()" id="prob-phup">
+          <div class="phi">📸</div>
+          <p id="prob-ph-h">Muammo rasmini yuklang</p>
+        </div>
+        <img id="prob-prev" class="phprev" />
+        <input type="file" id="fi-prob" accept="image/*" style="display:none"
+          onchange="prevPhoto(event,'prob-prev','prob-phup')" />
+        <label class="flbl">Muammoni tasvirlab bering</label>
+        <textarea class="fta" id="prob-desc" rows="3" placeholder="Masalan: Tom oqyapti, deraza singan..."></textarea>
+      </div>
+      <div class="mfoot">
+        <button class="bsec" onclick="closeProbMod()">Bekor qilish</button>
+        <button class="bpri r" onclick="submitProblem()">📸 Yuborish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti-wrap" id="cfwrap"></div>
+  <div class="toast" id="toast"></div>
+  <div class="level-up-toast" id="lvl-toast"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
